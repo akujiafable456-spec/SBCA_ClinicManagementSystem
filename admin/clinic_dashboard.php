@@ -20,7 +20,7 @@ $name = $_SESSION['full_name'] ?? 'Staff';
         @import url('https://fonts.googleapis.com/css2?family=Old+English+Text+MT&display=swap');
         
         body {
-            background: url('clinic_bg.jpg') no-repeat center center/cover;
+            background: url('../assets/clinic_bg.jpg') no-repeat center center/cover;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -158,7 +158,7 @@ $name = $_SESSION['full_name'] ?? 'Staff';
     <script>
         function confirmLogout() {
             if (confirm("Are you sure you want to logout?")) {
-                window.location.href = 'clinic_login.php';
+                window.location.href = 'logout.php';
             }
         }
     </script>
@@ -166,14 +166,14 @@ $name = $_SESSION['full_name'] ?? 'Staff';
 <body>
 
     <div class="sbca-header">
-        <img src="sbca_logo.png" alt="SBCA Logo">
+        <img src="../assets/sbca_logo.png" alt="SBCA Logo">
         <h2>San Beda College Alabang</h2>
     </div>
 
     <button class="logout-button" onclick="confirmLogout()">Logout</button>
 
     <div class="main-label">
-        <img src="healing_icon.png" alt="Healing Icon">
+        <img src="../assets/healing_icon.png" alt="Healing Icon">
         SBCA Clinic Management Center
     </div>
     <div class="greeting">
@@ -185,15 +185,15 @@ $name = $_SESSION['full_name'] ?? 'Staff';
 
     <div class="dashboard-container">
         <div class="dashboard-box" onclick="window.location.href='health_records.php'">
-            <img src="records.png" alt="Health Records">
+            <img src="../assets/records.png" alt="Health Records">
             <span>Student Health Records</span>
         </div>
         <div class="dashboard-box" onclick="window.location.href='vaccinations.php'">
-            <img src="vaccinations.png" alt="Vaccinations">
+            <img src="../assets/vaccinations.png" alt="Vaccinations">
             <span>Vaccinations</span>
         </div>
         <div class="dashboard-box" onclick="window.location.href='dental_records.php'">
-            <img src="dental.png" alt="Dental Records">
+            <img src="../assets/dental.png" alt="Dental Records">
             <span>Dental Records</span>
         </div>
     </div>

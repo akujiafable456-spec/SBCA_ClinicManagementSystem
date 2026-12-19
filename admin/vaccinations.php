@@ -9,7 +9,7 @@ if (!isset($_SESSION['username'])) {
 $name = $_SESSION['full_name'] ?? 'Staff';
 
 // Include database connection
-include 'db_connect.php'; // Ensure this file contains the connection and assigns $conn
+require_once __DIR__ . '/../config/db_connect.php';
 ?>
 
 
@@ -24,7 +24,7 @@ include 'db_connect.php'; // Ensure this file contains the connection and assign
     @import url('https://fonts.googleapis.com/css2?family=Old+English+Text+MT&display=swap');
 
 body {
-    background: url('clinic_bg.jpg') no-repeat center center/cover;
+    background: url('../assets/clinic_bg.jpg') no-repeat center center/cover;
     font-family: Arial, sans-serif;
     color: #fff;
     margin: 0;
@@ -394,7 +394,7 @@ legend {
     <script>
         function confirmLogout() {
             if (confirm("Are you sure you want to logout?")) {
-                window.location.href = 'clinic_login.php';
+                window.location.href = 'logout.php';
             }
         }
     </script>
@@ -402,7 +402,7 @@ legend {
 <body>
 
 <div class="sbca-header">
-    <img src="sbca_logo.png" alt="SBCA Logo">
+    <img src="../assets/sbca_logo.png" alt="SBCA Logo">
     <h2>San Beda College Alabang</h2>
 </div>
 
@@ -482,7 +482,7 @@ legend {
 $recordsPerPage = 4;
 
 // Get the current page, default is page 1
-$page = isset($_GET['page']) ? (int)$_GET['page'] : 1;
+$page = max(1, isset($_GET['page']) ? (int)$_GET['page'] : 1);
 $offset = ($page - 1) * $recordsPerPage;
 
 // Check if a search term is provided via GET request
@@ -493,7 +493,7 @@ $query = "SELECT * FROM vaccinations";
 
 // Modify query to include a WHERE clause if the search term is provided
 if (!empty($search)) {
-    $query .= " WHERE student_name LIKE :search OR vaccine_name LIKE :search";
+    $query .= " WHERE student_name LIKE :search1 OR vaccine_name LIKE :search2";
 }
 
 // Add ordering and limit with offset
@@ -505,7 +505,8 @@ $stmt = $conn->prepare($query);
 // Bind parameters for search query and pagination
 if (!empty($search)) {
     $searchTerm = "%" . $search . "%";
-    $stmt->bindParam(':search', $searchTerm, PDO::PARAM_STR);  // Bind search term
+    $stmt->bindParam(':search1', $searchTerm, PDO::PARAM_STR);
+    $stmt->bindParam(':search2', $searchTerm, PDO::PARAM_STR);
 }
 $stmt->bindParam(':limit', $recordsPerPage, PDO::PARAM_INT);
 $stmt->bindParam(':offset', $offset, PDO::PARAM_INT);
@@ -519,11 +520,12 @@ $result = $stmt->fetchAll(PDO::FETCH_ASSOC);
 // Get total number of records (for pagination calculation)
 $totalQuery = "SELECT COUNT(*) FROM vaccinations";
 if (!empty($search)) {
-    $totalQuery .= " WHERE student_name LIKE :search OR vaccine_name LIKE :search";
+    $totalQuery .= " WHERE student_name LIKE :search1 OR vaccine_name LIKE :search2";
 }
 $totalStmt = $conn->prepare($totalQuery);
 if (!empty($search)) {
-    $totalStmt->bindParam(':search', $searchTerm, PDO::PARAM_STR);
+    $totalStmt->bindParam(':search1', $searchTerm, PDO::PARAM_STR);
+    $totalStmt->bindParam(':search2', $searchTerm, PDO::PARAM_STR);
 }
 $totalStmt->execute();
 $totalRecords = $totalStmt->fetchColumn();
@@ -558,14 +560,14 @@ if ($result && count($result) > 0) {
     foreach ($result as $row) {
         $id = $row['id']; // Get the ID of the record for linking
         echo "<tr>";
-        echo "<td>" . htmlspecialchars($row['student_name']) . "</td>";
-        echo "<td>" . htmlspecialchars($row['vaccine_name']) . "</td>";
-        echo "<td>" . htmlspecialchars($row['date1']) . "</td>";
-        echo "<td>" . htmlspecialchars($row['date2']) . "</td>";
-        echo "<td>" . htmlspecialchars($row['date3']) . "</td>";
-        echo "<td>" . htmlspecialchars($row['date4']) . "</td>";
-        echo "<td>" . htmlspecialchars($row['findings']) . "</td>";
-        echo "<td>" . htmlspecialchars($row['treatment']) . "</td>";
+        echo "<td>" . htmlspecialchars($row['student_name'] ?? '') . "</td>";
+        echo "<td>" . htmlspecialchars($row['vaccine_name'] ?? '') . "</td>";
+        echo "<td>" . htmlspecialchars($row['date1'] ?? '') . "</td>";
+        echo "<td>" . htmlspecialchars($row['date2'] ?? '') . "</td>";
+        echo "<td>" . htmlspecialchars($row['date3'] ?? '') . "</td>";
+        echo "<td>" . htmlspecialchars($row['date4'] ?? '') . "</td>";
+        echo "<td>" . htmlspecialchars($row['findings'] ?? '') . "</td>";
+        echo "<td>" . htmlspecialchars($row['treatment'] ?? '') . "</td>";
 
         // Action buttons
         echo "<td>

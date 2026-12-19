@@ -1,16 +1,22 @@
 <?php
-// Include database connection
-include('db_connect.php');
+session_start();
+
+if (!isset($_SESSION['username'])) {
+    header("Location: clinic_login.php");
+    exit();
+}
+
+require_once __DIR__ . '/../config/db_connect.php';
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     if (empty($_POST['id'])) {
         // Create new record (when id is not provided)
         $student_name = $_POST['student_name'];
         $vaccine_name = $_POST['vaccine_name'];
-        $date1 = $_POST['date1'];
-        $date2 = $_POST['date2'];
-        $date3 = $_POST['date3'];
-        $date4 = $_POST['date4'];
+        $date1 = !empty($_POST['date1']) ? $_POST['date1'] : null;
+        $date2 = !empty($_POST['date2']) ? $_POST['date2'] : null;
+        $date3 = !empty($_POST['date3']) ? $_POST['date3'] : null;
+        $date4 = !empty($_POST['date4']) ? $_POST['date4'] : null;
         $findings = $_POST['findings'];
         $treatment = $_POST['treatment'];
 
@@ -43,10 +49,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $id = $_POST['id'];
         $student_name = $_POST['student_name'];
         $vaccine_name = $_POST['vaccine_name'];
-        $date1 = $_POST['date1'];
-        $date2 = $_POST['date2'];
-        $date3 = $_POST['date3'];
-        $date4 = $_POST['date4'];
+        $date1 = !empty($_POST['date1']) ? $_POST['date1'] : null;
+        $date2 = !empty($_POST['date2']) ? $_POST['date2'] : null;
+        $date3 = !empty($_POST['date3']) ? $_POST['date3'] : null;
+        $date4 = !empty($_POST['date4']) ? $_POST['date4'] : null;
         $findings = $_POST['findings'];
         $treatment = $_POST['treatment'];
 

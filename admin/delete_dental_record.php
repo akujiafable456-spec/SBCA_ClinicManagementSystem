@@ -1,6 +1,12 @@
 <?php
-// delete_dental_record.php
-require 'db_connect.php';  // your PDO connection in $conn
+session_start();
+
+if (!isset($_SESSION['username'])) {
+    header("Location: clinic_login.php");
+    exit();
+}
+
+require_once __DIR__ . '/../config/db_connect.php';
 
 // Turn on exceptions
 $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);

@@ -1,6 +1,14 @@
 <?php
-// db_connect.php
-include('db_connect.php'); // Ensure you have the database connection
+session_start();
+header('Content-Type: application/json');
+
+if (!isset($_SESSION['username'])) {
+    http_response_code(401);
+    echo json_encode(['error' => 'Unauthorized']);
+    exit();
+}
+
+require_once __DIR__ . '/../config/db_connect.php';
 
 if (isset($_GET['id'])) {
     $id = $_GET['id'];

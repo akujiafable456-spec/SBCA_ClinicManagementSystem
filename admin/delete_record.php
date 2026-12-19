@@ -1,14 +1,19 @@
 <?php
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['id'])) {
-    // Database credentials for Hostinger
-    $conn = new mysqli("localhost", "u659680966_2022300091", "Sonchaeyoung6", "u659680966_SBCA_CMS");
+session_start();
 
-    if ($conn->connect_error) {
-        die("Connection failed: " . $conn->connect_error);
-    }
+if (!isset($_SESSION['username'])) {
+    http_response_code(401);
+    echo 'Unauthorized';
+    exit();
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['id'])) {
+    define('DB_CONNECT_NO_AUTO_PDO', true);
+    require_once __DIR__ . '/../config/db_connect.php';
+    $conn = get_mysqli_connection();
 
     // Securely get the ID
-    $id = $conn->real_escape_string($_POST['id']);
+    $id = intval($_POST['id']);
 
     // Use prepared statements to protect against SQL injection
     $sql = "DELETE FROM student_health_records WHERE id = ?";

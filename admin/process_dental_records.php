@@ -1,6 +1,12 @@
 <?php
-// process_dental_records.php
-require 'db_connect.php';  // expects $conn = new PDO(...);
+session_start();
+
+if (!isset($_SESSION['username'])) {
+    header("Location: clinic_login.php");
+    exit();
+}
+
+require_once __DIR__ . '/../config/db_connect.php';
 
 // Turn on exceptions for errors
 $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -10,7 +16,7 @@ $recordId         = !empty($_POST['record_id']) ? intval($_POST['record_id']) : 
 $name             = $_POST['name']             ?? '';
 $age              = intval($_POST['age']      ?? 0);
 $sex              = $_POST['sex']              ?? '';
-$dob              = $_POST['dob']              ?? '';
+$dob              = !empty($_POST['dob']) ? $_POST['dob'] : null;
 $contact          = $_POST['contact']          ?? '';
 $emergencyPerson  = $_POST['emergency_person'] ?? '';
 $relationship     = $_POST['relationship']     ?? '';

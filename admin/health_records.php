@@ -9,10 +9,9 @@ if (!isset($_SESSION['username'])) {
 $name = $_SESSION['full_name'] ?? 'Staff';
 
 // Database connection
-$conn = new mysqli("localhost", "u659680966_2022300091", "Sonchaeyoung6", "u659680966_SBCA_CMS");
-if ($conn->connect_error) {
-    die("Connection failed: " . $conn->connect_error);
-}
+define('DB_CONNECT_NO_AUTO_PDO', true);
+require_once __DIR__ . '/../config/db_connect.php';
+$conn = get_mysqli_connection();
 
 // Handle form submission
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -62,7 +61,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     @import url('https://fonts.googleapis.com/css2?family=Old+English+Text+MT&display=swap');
 
 body {
-    background: url('clinic_bg.jpg') no-repeat center center/cover;
+    background: url('../assets/clinic_bg.jpg') no-repeat center center/cover;
     font-family: Arial, sans-serif;
     color: #fff;
     margin: 0;
@@ -420,7 +419,7 @@ a:hover {
     <script>
         function confirmLogout() {
             if (confirm("Are you sure you want to logout?")) {
-                window.location.href = 'clinic_login.php';
+                window.location.href = 'logout.php';
             }
         }
     </script>
@@ -428,7 +427,7 @@ a:hover {
 <body>
 
 <div class="sbca-header">
-    <img src="sbca_logo.png" alt="SBCA Logo">
+    <img src="../assets/sbca_logo.png" alt="SBCA Logo">
     <h2>San Beda College Alabang</h2>
 </div>
 
@@ -629,10 +628,10 @@ if ($result && $result->num_rows > 0) {
     while ($row = $result->fetch_assoc()) {
         $id = $row['id'];
         echo "<tr>";
-        echo "<td>" . htmlspecialchars($id) . "</td>";
-        echo "<td>" . htmlspecialchars($row['name']) . "</td>";
-        echo "<td>" . htmlspecialchars($row['date']) . "</td>";
-        echo "<td>" . htmlspecialchars($row['grade']) . "</td>";
+        echo "<td>" . htmlspecialchars($id ?? '') . "</td>";
+        echo "<td>" . htmlspecialchars($row['name'] ?? '') . "</td>";
+        echo "<td>" . htmlspecialchars($row['date'] ?? '') . "</td>";
+        echo "<td>" . htmlspecialchars($row['grade'] ?? '') . "</td>";
         echo "<td>
             <button class='view-btn' onclick='viewRecord($id)'>View</button>
             <button class='delete-btn' onclick='deleteRecord($id)'>Delete</button>

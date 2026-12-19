@@ -1,0 +1,10 @@
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(config|database|docker|\.git)(/|$) - [F,L]
+</IfModule>
+
+<FilesMatch "^(\.env|\.gitignore|\.dockerignore|Dockerfile|render\.yaml|README\.md|DEPLOY\.md)$">
+    Require all denied
+</FilesMatch>

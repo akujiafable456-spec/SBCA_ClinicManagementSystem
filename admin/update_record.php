@@ -1,20 +1,20 @@
 <?php
-// Database connection credentials for Hostinger
-$host = "localhost";
-$user = "u659680966_2022300091"; // Your Hostinger DB username
-$pass = "Sonchaeyoung6";         // Your Hostinger DB password
-$db = "u659680966_SBCA_CMS";     // Your Hostinger DB name
+session_start();
 
-$conn = new mysqli($host, $user, $pass, $db);
-
-if ($conn->connect_error) {
-    die("Connection failed: " . $conn->connect_error);
+if (!isset($_SESSION['username'])) {
+    http_response_code(401);
+    echo 'Unauthorized';
+    exit();
 }
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $id = $_POST['id'] ?? '';
+define('DB_CONNECT_NO_AUTO_PDO', true);
+require_once __DIR__ . '/../config/db_connect.php';
+$conn = get_mysqli_connection();
 
-    if (!$id) {
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $id = intval($_POST['id'] ?? 0);
+
+    if ($id <= 0) {
         echo "No record ID provided.";
         exit;
     }

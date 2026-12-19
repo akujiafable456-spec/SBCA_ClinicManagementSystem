@@ -1,23 +1,16 @@
 <?php
 session_start();
-$name = $_SESSION['full_name'] ?? 'Staff';
 
-// Replace with your Hostinger credentials
-$host = "localhost";
-$user = "u659680966_2022300091";  // your actual DB username on Hostinger
-$pass = "Sonchaeyoung6";          // your actual DB password
-$db = "u659680966_SBCA_CMS";      // your actual DB name on Hostinger
-
-$conn = new mysqli($host, $user, $pass, $db);
-
-// Check for connection errors
-if ($conn->connect_error) {
-    die("Connection failed: " . $conn->connect_error);
+if (!isset($_SESSION['username'])) {
+    header("Location: clinic_login.php");
+    exit();
 }
 
-// Query to select data from dental_records table (ensure this table exists)
-$sql = "SELECT * FROM dental_records"; // change table name if needed
-$dentalResult = $conn->query($sql);
+$name = $_SESSION['full_name'] ?? 'Staff';
+
+define('DB_CONNECT_NO_AUTO_PDO', true);
+require_once __DIR__ . '/../config/db_connect.php';
+$conn = get_mysqli_connection();
 ?>
 
 
@@ -33,7 +26,7 @@ $dentalResult = $conn->query($sql);
         @import url('https://fonts.googleapis.com/css2?family=Old+English+Text+MT&display=swap');
 
         body {
-            background: url('clinic_bg.jpg') no-repeat center center/cover;
+            background: url('../assets/clinic_bg.jpg') no-repeat center center/cover;
             font-family: Arial, sans-serif;
             color: #fff;
             margin: 0;
@@ -297,7 +290,7 @@ $dentalResult = $conn->query($sql);
     <script>
         function confirmLogout() {
             if (confirm("Are you sure you want to logout?")) {
-                window.location.href = 'clinic_login.php';
+                window.location.href = 'logout.php';
             }
         }
     </script>
@@ -305,7 +298,7 @@ $dentalResult = $conn->query($sql);
 <body>
 
     <div class="sbca-header">
-        <img src="sbca_logo.png" alt="SBCA Logo">
+        <img src="../assets/sbca_logo.png" alt="SBCA Logo">
         <h2>San Beda College Alabang</h2>
     </div>
 
@@ -407,7 +400,7 @@ $dentalResult = $conn->query($sql);
                                 <option value='FR'>FR</option>
                             </select>
                             <div style='width:30px; height:30px; border:1px solid #ccc; margin-top:2px;'>
-                                <img src='images/$tooth.jpg' alt='Tooth $tooth' style='width:100%; height:100%; object-fit:contain;' />
+                                <img src='../images/teeth/$tooth.jpg' alt='Tooth $tooth' style='width:100%; height:100%; object-fit:contain;' />
                             </div>
                         </div>";
                 }
@@ -437,7 +430,7 @@ $dentalResult = $conn->query($sql);
                             <option value='FR'>FR</option>
                         </select>
                         <div style='width:30px; height:30px; border:1px solid #ccc; margin-top:2px;'>
-                            <img src='images/$tooth.jpg' alt='Tooth $tooth' style='width:100%; height:100%; object-fit:contain;' />
+                            <img src='../images/teeth/$tooth.jpg' alt='Tooth $tooth' style='width:100%; height:100%; object-fit:contain;' />
                         </div>
                     </div>";
             }
@@ -466,7 +459,7 @@ $dentalResult = $conn->query($sql);
                             <option value='FR'>FR</option>
                         </select>
                         <div style='width:30px; height:30px; border:1px solid #ccc; margin-top:2px;'>
-                            <img src='images/$tooth.jpg' alt='Tooth $tooth' style='width:100%; height:100%; object-fit:contain;' />
+                            <img src='../images/teeth/$tooth.jpg' alt='Tooth $tooth' style='width:100%; height:100%; object-fit:contain;' />
                         </div>
                     </div>";
             }
@@ -495,7 +488,7 @@ $dentalResult = $conn->query($sql);
                             <option value='FR'>FR</option>
                         </select>
                         <div style='width:30px; height:30px; border:1px solid #ccc; margin-top:2px;'>
-                            <img src='images/$tooth.jpg' alt='Tooth $tooth' style='width:100%; height:100%; object-fit:contain;' />
+                            <img src='../images/teeth/$tooth.jpg' alt='Tooth $tooth' style='width:100%; height:100%; object-fit:contain;' />
                         </div>
                     </div>";
             }
@@ -589,11 +582,7 @@ $dentalResult = $conn->query($sql);
 
     // Bind parameters for COUNT query
     if (!empty($search)) {
-        // If search term is provided, bind the parameters
         $countStmt->bind_param("ss", $searchTerm, $searchTerm);
-    } else {
-        // If search term is empty, don't bind parameters
-        $countStmt->execute();
     }
 
     $countStmt->execute();
@@ -609,7 +598,7 @@ $dentalResult = $conn->query($sql);
     // Bind parameters for the SELECT query
     if (!empty($search)) {
         // If search term is provided, bind the parameters for SELECT query
-        $dataStmt->bind_param("ssi", $searchTerm, $searchTerm, $recordsPerPage, $offset);
+        $dataStmt->bind_param("ssii", $searchTerm, $searchTerm, $recordsPerPage, $offset);
     } else {
         // If search term is empty, don't bind parameters for SELECT query
         $dataStmt->bind_param("ii", $recordsPerPage, $offset);
@@ -644,10 +633,10 @@ $dentalResult = $conn->query($sql);
         while ($row = $dataResult->fetch_assoc()) {
             $id = $row['id'];
             echo "<tr>";
-            echo "<td>" . htmlspecialchars($id) . "</td>";
-            echo "<td>" . htmlspecialchars($row['name']) . "</td>";
-            echo "<td>" . htmlspecialchars($row['date']) . "</td>";
-            echo "<td>" . htmlspecialchars($row['level']) . "</td>";
+            echo "<td>" . htmlspecialchars($id ?? '') . "</td>";
+            echo "<td>" . htmlspecialchars($row['name'] ?? '') . "</td>";
+            echo "<td>" . htmlspecialchars($row['date'] ?? '') . "</td>";
+            echo "<td>" . htmlspecialchars($row['level'] ?? '') . "</td>";
             echo "<td>
                 <button class='view-btn' onclick='viewDentalRecord($id)'>View</button>
                 <button class='delete-btn' onclick='deleteDentalRecord($id)'>Delete</button>
@@ -770,6 +759,10 @@ function updateRecord() {
 
   // Now submit with record_id already populated
   form.submit();
+}
+
+function clearForm() {
+  document.getElementById('record_id').value = '';
 }
 
 

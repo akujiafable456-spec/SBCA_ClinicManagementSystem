@@ -1,19 +1,16 @@
 <?php
-// fetch_dental_record.php
+session_start();
 header('Content-Type: application/json');
 
-// Database connection credentials for Hostinger
-$host = "localhost";
-$user = "u659680966_2022300091"; // Your Hostinger DB username
-$pass = "Sonchaeyoung6";         // Your Hostinger DB password
-$db = "u659680966_SBCA_CMS";     // Your Hostinger DB name
-
-$conn = new mysqli($host, $user, $pass, $db);
-
-if ($conn->connect_error) {
-    echo json_encode(['error' => 'Database connection failed']);
-    exit;
+if (!isset($_SESSION['username'])) {
+    http_response_code(401);
+    echo json_encode(['error' => 'Unauthorized']);
+    exit();
 }
+
+define('DB_CONNECT_NO_AUTO_PDO', true);
+require_once __DIR__ . '/../config/db_connect.php';
+$conn = get_mysqli_connection();
 
 if (!isset($_GET['id'])) {
     echo json_encode(['error' => 'No ID provided']);

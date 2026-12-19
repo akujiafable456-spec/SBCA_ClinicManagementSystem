@@ -1,6 +1,6 @@
 <?php
 // Include the database connection file
-include('db_connect.php');
+require_once __DIR__ . '/../config/db_connect.php';
 session_start();
 
 // Check if form is submitted
@@ -19,6 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
         if ($user) {
+            $is_locked = false;
             // Check if account is locked due to too many failed attempts
             if (isset($user['failed_attempts']) && $user['failed_attempts'] >= 3) {
                 // Check if the account is still locked
@@ -27,6 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 $time_diff = $current_time - $lock_time;
 
                 if ($time_diff < 900) { // Lock duration = 15 minutes (900 seconds)
+                    $is_locked = true;
                     $error_message = "Your account is locked. Please try again after 15 minutes.";
                 } else {
                     // Reset failed attempts after lock time
@@ -36,29 +38,31 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 }
             }
 
-            // Check password
-            if (password_verify($password, $user['password'])) {
-                // Password is correct, reset failed attempts
-                $stmt = $conn->prepare("UPDATE staff_users SET failed_attempts = 0 WHERE username = :username");
-                $stmt->bindParam(':username', $username);
-                $stmt->execute();
+            if (!$is_locked) {
+                // Check password
+                if (password_verify($password, $user['password'])) {
+                    // Password is correct, reset failed attempts
+                    $stmt = $conn->prepare("UPDATE staff_users SET failed_attempts = 0 WHERE username = :username");
+                    $stmt->bindParam(':username', $username);
+                    $stmt->execute();
 
-                // Start session and store user info
-                $_SESSION['user_id'] = $user['id'];
-                $_SESSION['username'] = $user['username'];
-                $_SESSION['full_name'] = $user['full_name'];
+                    // Start session and store user info
+                    $_SESSION['user_id'] = $user['id'];
+                    $_SESSION['username'] = $user['username'];
+                    $_SESSION['full_name'] = $user['full_name'];
 
-                // Redirect to dashboard or home page
-                header("Location: clinic_dashboard.php");
-                exit();
-            } else {
-                // Incorrect password, increment failed attempts
-                $stmt = $conn->prepare("UPDATE staff_users SET failed_attempts = failed_attempts + 1, last_failed_attempt = NOW() WHERE username = :username");
-                $stmt->bindParam(':username', $username);
-                $stmt->execute();
+                    // Redirect to dashboard or home page
+                    header("Location: clinic_dashboard.php");
+                    exit();
+                } else {
+                    // Incorrect password, increment failed attempts
+                    $stmt = $conn->prepare("UPDATE staff_users SET failed_attempts = failed_attempts + 1, last_failed_attempt = NOW() WHERE username = :username");
+                    $stmt->bindParam(':username', $username);
+                    $stmt->execute();
 
-                // Error message
-                $error_message = "Incorrect username or password!";
+                    // Error message
+                    $error_message = "Incorrect username or password!";
+                }
             }
         } else {
             $error_message = "User not found!";
@@ -78,7 +82,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         @import url('https://fonts.googleapis.com/css2?family=Old+English+Text+MT&display=swap');
         
         body {
-            background: url('clinic_bg.jpg') no-repeat center center/cover;
+            background: url('../assets/clinic_bg.jpg') no-repeat center center/cover;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -191,11 +195,11 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 </head>
 <body>
     <div class="sbca-header">
-        <img src="sbca_logo.png" alt="SBCA Logo">
+        <img src="../assets/sbca_logo.png" alt="SBCA Logo">
         <h2>San Beda College Alabang</h2>
     </div>
     <div class="title">
-        <img src="hospital_icon.png" alt="Hospital Icon">
+        <img src="../assets/hospital_icon.png" alt="Hospital Icon">
         <span>SBCA Clinic Management System</span>
     </div>
     <div class="message">
@@ -204,21 +208,21 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     <div class="container">
         <!-- Display error message if login fails -->
         <?php if (isset($error_message)): ?>
-            <div style="color: red; font-weight: bold;"><?= $error_message; ?></div>
+            <div style="color: red; font-weight: bold;"><?= htmlspecialchars($error_message, ENT_QUOTES, 'UTF-8'); ?></div>
         <?php endif; ?>
 
         <form method="POST">
             <div class="input-box">
-                <img src="username_icon.png" alt="Username Icon">
+                <img src="../assets/username_icon.png" alt="Username Icon">
                 <input type="text" name="username" placeholder="Username" required>
             </div>
             <div class="input-box">
-                <img src="password_icon.png" alt="Password Icon">
+                <img src="../assets/password_icon.png" alt="Password Icon">
                 <input type="password" name="password" placeholder="Password" required>
             </div>
             <div class="buttons">
                 <button type="submit" class="ok">OK</button>
-                <button type="button" class="exit" onclick="window.location.href='index.php';">EXIT</button>
+                <button type="button" class="exit" onclick="window.location.href='../index.php';">EXIT</button>
             </div>
         </form>
     </div>
